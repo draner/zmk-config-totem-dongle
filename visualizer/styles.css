@@ -234,6 +234,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.keycap.shift-preview .key-main { color: var(--shift); }
+.keycap.shift-preview .key-shift { color: var(--muted); }
 .keycap.small-label .key-main { font-size: 10px; }
 
 .key-hold {

@@ -22,6 +22,8 @@ let checklistQueue = [];
 let checklistCursor = 0;
 let studioClient = null;
 let keyHistory = [];
+let shiftActive = false;
+let shiftSide = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -234,14 +236,22 @@ function renderKeyboard() {
       div.style.transform = `rotate(${k.rot}deg)`;
     }
 
-    const shiftTxt = b.tap?.shift || "";
+    const baseTxt = b.tap?.label || "";
+    const shiftOut =
+      shiftSide === "right" && b.tap?.rshift ? b.tap.rshift : b.tap?.shift || "";
+    const showShifted = shiftActive && Boolean(shiftOut);
+    const mainTxt = showShifted ? shiftOut : baseTxt;
+    const cornerTxt = showShifted ? baseTxt : shiftOut;
+    if (mainTxt.length > 4) div.classList.add("small-label");
+    if (showShifted) div.classList.add("shift-preview");
+
     const holdTxt = b.hold?.label || "";
     div.innerHTML = `
       <div class="key-top">
         <span class="key-idx">${k.index}</span>
-        <span class="key-shift">${escapeHtml(shiftTxt)}</span>
+        <span class="key-shift">${escapeHtml(cornerTxt)}</span>
       </div>
-      <div class="key-main">${escapeHtml(b.tap?.label || "")}</div>
+      <div class="key-main">${escapeHtml(mainTxt)}</div>
       <div class="key-hold">${escapeHtml(holdTxt)}</div>
     `;
     div.title = `#${k.index}  ${b.raw || ""}`;
@@ -397,8 +407,13 @@ function advanceChecklist() {
 }
 
 function updateModifiersUI(e) {
+  shiftActive = Boolean(e.shiftKey);
+  if (!shiftActive) shiftSide = null;
+  else if (e.type === "keydown" && (e.code === "ShiftLeft" || e.code === "ShiftRight")) {
+    shiftSide = e.code === "ShiftRight" ? "right" : "left";
+  }
   const mods = {
-    "mod-shift": e.shiftKey,
+    "mod-shift": shiftActive,
     "mod-ctrl": e.ctrlKey && !isAltGr(e),
     "mod-alt": e.altKey && !isAltGr(e),
     "mod-altgr": isAltGr(e),
@@ -593,6 +608,16 @@ function init() {
 
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", () => {
+    shiftActive = false;
+    shiftSide = null;
+    pressedPositions.clear();
+    mismatchPositions.clear();
+    ["mod-shift", "mod-ctrl", "mod-alt", "mod-altgr", "mod-meta"].forEach((id) =>
+      $(id).classList.remove("active")
+    );
+    renderKeyboard();
+  });
   loadProfile();
 }
 

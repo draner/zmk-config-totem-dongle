@@ -13,6 +13,11 @@ include:
   - board: nice_nano//zmk
     shield: totem_dongle dongle_display
     snippet: studio-rpc-usb-uart
+  - board: nice_nano//zmk
+    shield: totem_dongle dongle_display
+    snippet: zmk-usb-logging
+    artifact-name: totem_dongle_usb_logging-nice_nano-zmk
+    cmake-args: -DCONFIG_ZMK_STUDIO=n -DCONFIG_ZMK_USB_LOGGING=y
   - board: xiao_ble//zmk
     shield: settings_reset
   - board: nice_nano//zmk

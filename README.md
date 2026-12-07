@@ -118,13 +118,13 @@ All 10 compiled layers in order: `0 Base`, `1 NumLock`, `2 Symbols`, `3 VimNav`,
 
 ---
 
-## Local Visualizer & Config Validator (`visualizer/`)
+## Local Visualizer & Native Floating HUD (`visualizer/`)
 
-Double-click [`visualizer/start.bat`](visualizer/start.bat) or run:
+- **Native Floating HUD ([`visualizer/start-hud.bat`](visualizer/start-hud.bat) / `python visualizer/hud.py`):**
+  Always-on-top desktop overlay window so you can practice on `ergol.org` or code in any app while seeing your 38-key Totem, live key presses, `Shift` preview, `CAPS` lock warning, and active modifiers.
+  *(Optional: to make the HUD switch layers the instant you hold `Sym`/`NavNum`/`FnMedia` before tapping a key, flash `totem_dongle_usb_logging-nice_nano-zmk.uf2` from the CI artifact onto the dongle and connect its COM port in the HUD; ZMK Studio and USB logging use separate dongle builds in `build.yaml`.)*
 
-```powershell
-python visualizer/serve.py
-```
+- **Web Visualizer & Dongle Verifier ([`visualizer/start.bat`](visualizer/start.bat) / `python visualizer/serve.py`):**
 
 Open `http://127.0.0.1:8765/` in Chrome or Edge (`localhost` is required for WebSerial). Pass `--refresh` if upstream Ækeynox headers change.
 
