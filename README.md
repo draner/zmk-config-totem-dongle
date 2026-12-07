@@ -20,8 +20,8 @@ Defined in [`build.yaml`](build.yaml), [`config/west.yml`](config/west.yml), and
 
 | Component | Board | Shield / Snippet | Notes |
 | --- | --- | --- | --- |
-| Left Half | `xiao_ble//zmk` | `totem_left` | Peripheral |
-| Right Half | `xiao_ble//zmk` | `totem_right` | Peripheral |
+| Left Half | `xiao_ble//zmk` | `totem_left` | Peripheral (`CONFIG_ZMK_SLEEP=y`, 15 min idle) |
+| Right Half | `xiao_ble//zmk` | `totem_right` | Peripheral (`CONFIG_ZMK_SLEEP=y`, 15 min idle) |
 | Dongle | `nice_nano//zmk` | `totem_dongle dongle_display` + `studio-rpc-usb-uart` | Central (`CONFIG_ZMK_SLEEP=n`, `CONFIG_ZMK_POINTING=y`, `CONFIG_ZMK_STUDIO=y`), SH1106 OLED |
 | Reset UF2s | `xiao_ble//zmk`, `nice_nano//zmk` | `settings_reset` | Pairing/reset utility firmware |
 

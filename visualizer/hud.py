@@ -151,6 +151,33 @@ class WinSerialReader:
             self.stop()
 
 
+SHORT_LABELS: dict[str, str] = {
+    "1-Shot Shift": "⇧ 1Sh",
+    "CapsWord": "CapsW",
+    "Shift+AltGr": "Sh+AGr",
+    "Shift+Space": "Sh+Spc",
+    "1-Shot Symbols": "1Sym",
+    "1-Shot NavNum": "1Nav",
+    "1-Shot AltGr": "1AGr",
+    "1-Shot 1dkShift": "1dkSh",
+    "1-Shot Win": "1Win",
+    "1-Shot Ctrl": "1Ctrl",
+    "1-Shot Alt": "1Alt",
+    "MO FnMedia": "FnMed",
+    "MO 1dkShift": "1dkSh",
+    "TO NumLock": "NumLk",
+    "TO Base": "Base",
+    "¨ (dead)": "¨ (dk)",
+    "LShift": "LShft",
+    "RShift": "RShft",
+    "Symbols": "Sym",
+}
+
+
+def compact_label(text: str) -> str:
+    return SHORT_LABELS.get(text, text)
+
+
 def rotate_point(x: float, y: float, rx: float, ry: float, deg: float) -> tuple[float, float]:
     rad = math.radians(deg)
     c, s = math.cos(rad), math.sin(rad)
@@ -268,7 +295,9 @@ class TotemHUD:
         com_box = tk.Frame(bar, bg=self.BG)
         com_box.pack(side="right")
         ports = list_serial_ports() or ["COM3"]
-        self.port_var = tk.StringVar(value=ports[0])
+        # Prefer USB CDC ports (typically COM3+) over legacy motherboard COM1
+        default_port = next((p for p in reversed(ports) if p != "COM1"), ports[0])
+        self.port_var = tk.StringVar(value=default_port)
         self.port_menu = tk.OptionMenu(com_box, self.port_var, *ports)
         self.port_menu.config(
             bg=self.PANEL_ALT, fg=self.TEXT, highlightthickness=0, bd=0, font=("Segoe UI", 8)
@@ -288,8 +317,8 @@ class TotemHUD:
         self._style_layer_tabs()
 
     def _compute_geometry(self) -> None:
-        unit = 44
-        gap = 3
+        unit = 56
+        gap = 4
         keys = self.profile["physicalLayout"]
         min_x = min_y = float("inf")
         max_x = max_y = float("-inf")
@@ -313,7 +342,7 @@ class TotemHUD:
             cy = sum(p[1] for p in corners) / 4.0
             self.key_polys.append({"index": k["index"], "corners": corners, "cx": cx, "cy": cy})
 
-        pad = 8
+        pad = 10
         self.offset_x = pad - min_x
         self.offset_y = pad - min_y
         self.canvas.config(width=int(max_x - min_x + pad * 2), height=int(max_y - min_y + pad * 2))
@@ -342,11 +371,15 @@ class TotemHUD:
             kind = b["kind"]
             tap = b.get("tap", {})
             base_txt = tap.get("label", "")
-            shift_out = tap.get("rshift") if (self.shift_side == "right" and tap.get("rshift")) else tap.get("shift", "")
-            show_shifted = self.shift_active and bool(shift_out)
-            main_txt = shift_out if show_shifted else base_txt
-            corner_txt = base_txt if show_shifted else shift_out
-            hold_txt = b.get("hold", {}).get("label", "")
+            raw_shift = tap.get("rshift") if (self.shift_side == "right" and tap.get("rshift")) else tap.get("shift", "")
+            # Omit redundant uppercase letter hint (a -> A) unless Shift is actively held
+            if not self.shift_active and len(base_txt) == 1 and raw_shift == base_txt.upper() and base_txt.isalpha():
+                raw_shift = ""
+
+            show_shifted = self.shift_active and bool(raw_shift)
+            main_txt = compact_label(raw_shift if show_shifted else base_txt)
+            corner_txt = compact_label(base_txt if show_shifted else raw_shift)
+            hold_txt = compact_label(b.get("hold", {}).get("label", ""))
 
             is_pressed = self.pressed_until.get(idx, 0.0) > now
             fill = self.KEY_PRESSED if is_pressed else (self.BG if kind == "none" else self.KEY_BG)
@@ -363,18 +396,23 @@ class TotemHUD:
 
             if corner_txt:
                 self.canvas.create_text(
-                    cx + 12, cy - 13, text=corner_txt[:5], anchor="ne",
-                    fill=self.MUTED if show_shifted else self.SHIFT, font=("Segoe UI", 6, "bold"),
+                    cx, cy - 16, text=corner_txt[:8], anchor="center",
+                    fill=self.MUTED if show_shifted else self.SHIFT, font=("Segoe UI", 7, "bold"),
                 )
             if main_txt:
-                fsize = 8 if len(main_txt) <= 3 else 7
+                fsize = 10 if len(main_txt) <= 2 else (9 if len(main_txt) <= 5 else 8)
                 mcolor = self.MUTED if text_alpha_dim else (self.SHIFT if show_shifted else self.TEXT)
+                main_y = cy
+                if hold_txt and not corner_txt:
+                    main_y = cy - 4
+                elif corner_txt and not hold_txt:
+                    main_y = cy + 4
                 self.canvas.create_text(
-                    cx, cy - 1, text=main_txt[:8], fill=mcolor, font=("Segoe UI", fsize, "bold"),
+                    cx, main_y, text=main_txt[:9], fill=mcolor, font=("Segoe UI", fsize, "bold"),
                 )
             if hold_txt:
                 self.canvas.create_text(
-                    cx, cy + 13, text=hold_txt[:7], fill=self.HOLD, font=("Segoe UI", 6, "bold"),
+                    cx, cy + 16, text=hold_txt[:8], fill=self.HOLD, font=("Segoe UI", 7, "bold"),
                 )
 
     def _clear_initial_vk_latches(self) -> None:
