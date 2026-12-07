@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TOTEM · Ækeynox Ergo-L Visualizer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>TOTEM · Ækeynox Ergo-L Visualizer &amp; Validator</h1>
+        <div class="badges" id="settings-badges"></div>
+      </div>
+      <div class="actions">
+        <span class="badge" id="azerty-pill">Press any key to check host AZERTY</span>
+        <button id="btn-sync">Sync Config</button>
+        <button id="btn-studio" class="primary">Verify Dongle (ZMK Studio)</button>
+      </div>
+    </header>
+
+    <div id="studio-status" class="studio-status"></div>
+
+    <div class="toolbar">
+      <div class="layer-tabs" id="layer-tabs"></div>
+      <div class="mode-controls">
+        <label class="toggle-label"><input type="checkbox" id="chk-auto-layer" checked /> Auto-switch layer</label>
+        <label class="toggle-label"><input type="checkbox" id="chk-capture" checked /> Capture keys</label>
+        <button id="btn-mode-inspector" class="active">Inspector</button>
+        <button id="btn-mode-checklist">Checklist</button>
+      </div>
+    </div>
+
+    <section class="board-card">
+      <div class="keyboard-stage">
+        <div class="keyboard-canvas" id="keyboard-canvas"></div>
+      </div>
+      <div class="combos-strip" id="combos-strip"></div>
+    </section>
+
+    <section class="card" id="checklist-card" style="display:none;"></section>
+
+    <section class="lower-grid">
+      <div class="card">
+        <h2>Live Keypress &amp; Modifiers</h2>
+        <div class="mods-row">
+          <span class="mod-pill" id="mod-shift">Shift</span>
+          <span class="mod-pill" id="mod-ctrl">Ctrl</span>
+          <span class="mod-pill" id="mod-alt">Alt</span>
+          <span class="mod-pill" id="mod-altgr">AltGr</span>
+          <span class="mod-pill" id="mod-meta">Win</span>
+        </div>
+        <div id="last-event">
+          <span class="target-sub">Type on your Totem to highlight the pressed key, verify Windows AZERTY output, and inspect Home Row Mods.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Selected Key Details</h2>
+        <div id="inspector-card"></div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

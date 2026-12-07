@@ -8,17 +8,19 @@
 /*
  * SELENIUM_KEYMAP_BINDINGS for Totem (38 keys)
  *
- * This macro maps the Ækeynox 42-key layout to the Totem 38-key matrix.
- * Row 3 extensions (LOUT3/ROUT3) are mapped to Shift.
+ * Latest upstream Ækeynox Totem mapping:
+ * - Drops outer columns on rows 1 & 2 (Tab/Esc, Bksp/Enter move to thumbs)
+ * - Keeps outer row-3 extensions (LOUT3/ROUT3: Shift on Base, 1dkShift on 1dk)
+ * - Maps thumb clusters in standard LT1 LT2 LT3 | RT3 RT2 RT1 order
  */
-#define SELENIUM_KEYMAP_BINDINGS(LOUT1, LROW1, RROW1, ROUT1, \
-                                 LOUT2, LROW2, RROW2, ROUT2, \
-                                 LOUT3, LROW3, RROW3, ROUT3, \
-                                 LT1, LT2, LT3, RT3, RT2, RT1) \
-                 LROW1 RROW1 \
-                 LROW2 RROW2 \
-           &kp LSHFT LROW3 RROW3 &kp RSHFT \
-           LT3 LT2 LT1 RT1 RT2 RT3
+#define SELENIUM_KEYMAP_BINDINGS(LOUT1,  LROW1,  RROW1,  ROUT1, \
+                                 LOUT2,  LROW2,  RROW2,  ROUT2, \
+                                 LOUT3,  LROW3,  RROW3,  ROUT3, \
+                                 LT1, LT2, LT3,  RT3, RT2, RT1) \
+          LROW1   RROW1       \
+          LROW2   RROW2       \
+    LOUT3 LROW3   RROW3 ROUT3 \
+    LT1 LT2 LT3   RT3 RT2 RT1
 
 #define CI_IGNORE_USER_SETTINGS
 #include <aekeynox/selenium.keymap>

@@ -1,16 +1,22 @@
 manifest:
   remotes:
-    - name: zmkfirmware
-      url-base: https://github.com/zmkfirmware
+    - name: NuclearSquid
+      url-base: https://github.com/Nuclear-Squid
     - name: englmaxi
       url-base: https://github.com/englmaxi
     - name: onedeadkey
       url-base: https://github.com/OneDeadKey
   projects:
     - name: zmk
-      remote: zmkfirmware
-      revision: main
+      remote: NuclearSquid
+      revision: aekeynox
       import: app/west.yml
+    - name: zmk-behavior-dead-key
+      remote: NuclearSquid
+      revision: aekeynox
+    - name: zmk-behavior-mod-hold
+      remote: NuclearSquid
+      revision: aekeynox
     - name: zmk-dongle-display
       remote: englmaxi
       revision: main
